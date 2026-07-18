@@ -19,6 +19,7 @@ static unsigned long g_last_send   = 0;
 static unsigned long g_last_check  = 0;
 
 static WebServer g_server(LOCAL_SERVER_PORT);
+static bool      g_server_started = false;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Sensor
@@ -72,9 +73,11 @@ static void handle_not_found() {
 }
 
 static void webserver_begin() {
+    if (g_server_started) return;
     g_server.on("/data", HTTP_GET, handle_data);
     g_server.onNotFound(handle_not_found);
     g_server.begin();
+    g_server_started = true;
     LOG_PRINTF("[WEB] http://%s/data\n", WiFi.localIP().toString().c_str());
 }
 
